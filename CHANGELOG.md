@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1 - 2026-11-29
+
+- Prevent reinstall backups from overwriting an existing backup when runs occur within the same millisecond
+- Validate both Direct3D triangle and line texture capability structures before patching their descriptors
+
 ## 1.0.0 – 2026-11-29
 
 - `ddraw.dll` proxy: driver name truncation, power-of-two texture caps, mouse fix

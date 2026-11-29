@@ -49,7 +49,7 @@
 #include <string.h>
 #include <stdarg.h>
 
-#define PROXY_VERSION "1.0.0"
+#define PROXY_VERSION "1.0.1"
 
 /* ------------------------------------------------------------------------------------------ */
 /* configuration + logging                                                                     */
@@ -266,7 +266,9 @@ static BOOL WINAPI enum_cb(GUID *g, LPSTR desc, LPSTR name, LPVOID c)
 
 static void fix_desc(LPD3DDEVICEDESC d)
 {
-    if (!d || d->dwSize < offsetof(D3DDEVICEDESC, dpcTriCaps) + sizeof(D3DPRIMCAPS)) return;
+    if (!d) return;
+    if (d->dwSize < offsetof(D3DDEVICEDESC, dpcTriCaps) + sizeof(D3DPRIMCAPS)) return;
+    if (d->dwSize < offsetof(D3DDEVICEDESC, dpcLineCaps) + sizeof(D3DPRIMCAPS)) return;
     d->dpcTriCaps.dwTextureCaps  |=  D3DPTEXTURECAPS_POW2;
     d->dpcTriCaps.dwTextureCaps  &= ~D3DPTEXTURECAPS_NONPOW2CONDITIONAL;
     d->dpcLineCaps.dwTextureCaps |=  D3DPTEXTURECAPS_POW2;
