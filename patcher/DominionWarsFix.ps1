@@ -84,7 +84,27 @@ function Find-GameDir {
     return $null
 }
 
-function Get-Sha1($path) { (Get-FileHash -Algorithm SHA1 -LiteralPath $path).Hash.ToLowerInvariant() }
+function Get-FileHashFallback($path, $algorithm) {
+    $stream = [System.IO.File]::OpenRead($path)
+    try {
+        $provider = switch ($algorithm) {
+            'SHA1'   { [System.Security.Cryptography.SHA1]::Create() }
+            'SHA256' { [System.Security.Cryptography.SHA256]::Create() }
+            default  { throw "Unsupported hash algorithm: $algorithm" }
+        }
+        try {
+            $hash = $provider.ComputeHash($stream)
+            return ([System.BitConverter]::ToString($hash)).Replace('-', '').ToLowerInvariant()
+        } finally {
+            $provider.Dispose()
+        }
+    } finally {
+        $stream.Dispose()
+    }
+}
+
+function Get-Sha1($path) { Get-FileHashFallback $path 'SHA1' }
+function Get-Sha256($path) { Get-FileHashFallback $path 'SHA256' }
 
 function Set-ConfValue([string[]]$lines, [string]$section, [string]$key, [string]$value) {
     $inSection = $false
@@ -174,14 +194,15 @@ try {
         Invoke-WebRequest -Uri $DgVoodooUrl -OutFile $zip -UseBasicParsing
         Write-Ok "downloaded $DgVoodooUrl"
     }
-    $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $zip).Hash.ToLowerInvariant()
+    $hash = Get-Sha256 $zip
     if ($hash -ne $DgVoodooSha256) {
         if ($DgVoodooZip -and $Force) { Write-Warn2 "dgVoodoo zip checksum differs ($hash), continuing (-Force)" }
         else { throw "dgVoodoo zip checksum mismatch: $hash" }
     } else { Write-Ok 'checksum ok' }
 
     $ex = Join-Path $tmp 'x'
-    Expand-Archive -LiteralPath $zip -DestinationPath $ex -Force
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    [System.IO.Compression.ZipFile]::ExtractToDirectory($zip, $ex)
     $msDir = Join-Path (Join-Path $ex 'MS') 'x86'
     foreach ($f in @('DDraw.dll', 'D3DImm.dll')) {
         if (-not (Test-Path (Join-Path $msDir $f))) { throw "dgVoodoo zip: MS\x86\$f missing" }

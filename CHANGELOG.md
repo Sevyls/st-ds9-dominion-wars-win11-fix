@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Make executable and dgVoodoo SHA-256 verification compatible with older Windows PowerShell versions
+- Support zip extraction through .NET when `Expand-Archive` is unavailable
+- Document MinGW-w64 and Microsoft Visual C++ build methods
+
 ## 1.0.1 - 2026-11-29
 
 - Prevent reinstall backups from overwriting an existing backup when runs occur within the same millisecond

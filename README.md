@@ -97,16 +97,51 @@ Log=1
 
 ## Building
 
-The prebuilt proxy is in `dist/ddraw.dll`. To build it yourself (32-bit MinGW-w64):
+The prebuilt proxy is in `dist/ddraw.dll`. Build the 32-bit DLL with either of the following
+toolchains.
+
+### MinGW-w64
+
+Linux/Debian:
 
 ```sh
-# Debian/Ubuntu
 sudo apt install gcc-mingw-w64-i686 make
 make
 ```
 
-On Windows with MSYS2: `pacman -S mingw-w64-i686-gcc make`, then `make CC=gcc` in the
-*MINGW32* shell.
+Windows with MSYS2:
+
+```sh
+pacman -S mingw-w64-i686-gcc make
+make CC=gcc
+```
+
+With a standalone 32-bit MinGW-w64 installation, open a normal terminal and invoke it
+directly, or add its `bin` directory to `PATH` and run `make`:
+
+```bat
+i686-w64-mingw32-gcc -O2 -Wall -Wno-unused-function -s -shared -static-libgcc ^
+  -Wl,--enable-stdcall-fixup -Wl,--kill-at ^
+  -o dist\ddraw.dll src\ddraw.c src\ddraw.def -ldxguid -luser32
+```
+
+### Microsoft Visual C++
+
+Open a **32-bit Developer Command Prompt for VS** (or an *x86 Native Tools Command Prompt*),
+change to the repository root, and run:
+
+```bat
+make msvc
+```
+
+This requires GNU Make. Alternatively, build directly without Make:
+
+```bat
+cl /nologo /c /MT /O2 /W3 /D_CRT_SECURE_NO_WARNINGS src\ddraw.c /Foddraw.obj
+link /nologo /DLL /MACHINE:X86 /DEF:src\ddraw-msvc.def /OUT:dist\ddraw.dll ^
+  ddraw.obj kernel32.lib user32.lib dxguid.lib
+del ddraw.obj dist\ddraw.lib dist\ddraw.exp
+```
 
 ## Known limitations
 
