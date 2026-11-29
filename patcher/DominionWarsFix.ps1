@@ -41,7 +41,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version 2
 
-$FixVersion      = '1.0.1'
+$FixVersion      = '1.0.2'
 $DgVoodooVersion = '2.87.5'
 $DgVoodooUrl     = 'https://github.com/dege-diosg/dgVoodoo2/releases/download/v2.87.5/dgVoodoo2_87_5.zip'
 $DgVoodooSha256  = '5ffde6927f7355ca3fdd5d785b581256a8e6539fa13e395a891ade6ba1040850'

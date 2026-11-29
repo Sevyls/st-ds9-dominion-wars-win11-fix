@@ -47,6 +47,11 @@ Tested with: German retail version 1.04, Windows 11, NVIDIA RTX 4070 Ti SUPER, 4
 
 4. Start `ds9dw.exe` with the CD in the drive.
 
+On a successful installation, the patcher reports `checksum ok`, backs up existing files,
+lists the installed files, and prints `Done.` This confirms installation, not that the game
+has started successfully. If an older checkout reports that `Get-FileHash` is not recognized,
+update to the latest version and rerun the installer; the patcher now uses .NET for hashing.
+
 > **First start after a pause:** if nothing happens or the game crashes immediately
 > (`ntdll.dll`, before any graphics), start it a second time. The SecuROM disc check fails
 > sometimes while the drive is spinning up. Make sure no `ds9dw.exe` is still running in Task
@@ -106,10 +111,10 @@ Linux/Debian:
 
 ```sh
 sudo apt install gcc-mingw-w64-i686 make
-make
+make CC=i686-w64-mingw32-gcc
 ```
 
-Windows with MSYS2:
+Windows with MSYS2, in the **MINGW32** shell:
 
 ```sh
 pacman -S mingw-w64-i686-gcc make
@@ -117,7 +122,10 @@ make CC=gcc
 ```
 
 With a standalone 32-bit MinGW-w64 installation, open a normal terminal and invoke it
-directly, or add its `bin` directory to `PATH` and run `make`:
+directly, or add its `bin` directory to `PATH` and run `make CC=i686-w64-mingw32-gcc`
+with GNU Make. Check the compiler target with `gcc -dumpmachine`: an
+`x86_64-w64-mingw32` compiler alone does not establish that the 32-bit toolchain is
+available. Use an i686 compiler for this DLL.
 
 ```bat
 i686-w64-mingw32-gcc -O2 -Wall -Wno-unused-function -s -shared -static-libgcc ^
@@ -127,14 +135,7 @@ i686-w64-mingw32-gcc -O2 -Wall -Wno-unused-function -s -shared -static-libgcc ^
 
 ### Microsoft Visual C++
 
-Open a **32-bit Developer Command Prompt for VS** (or an *x86 Native Tools Command Prompt*),
-change to the repository root, and run:
-
-```bat
-make msvc
-```
-
-This requires GNU Make. Alternatively, build directly without Make:
+Open an **x86 Native Tools Command Prompt for VS**, change to the repository root, and run:
 
 ```bat
 cl /nologo /c /MT /O2 /W3 /D_CRT_SECURE_NO_WARNINGS src\ddraw.c /Foddraw.obj
@@ -142,6 +143,8 @@ link /nologo /DLL /MACHINE:X86 /DEF:src\ddraw-msvc.def /OUT:dist\ddraw.dll ^
   ddraw.obj kernel32.lib user32.lib dxguid.lib
 del ddraw.obj dist\ddraw.lib dist\ddraw.exp
 ```
+
+The `make msvc` target is also available when GNU Make and `rm` are on `PATH`.
 
 ## Known limitations
 

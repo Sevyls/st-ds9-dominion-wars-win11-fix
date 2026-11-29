@@ -1,10 +1,12 @@
 # Changelog
 
-## Unreleased
+## 1.0.2 - 2026-11-29
 
-- Make executable and dgVoodoo SHA-256 verification compatible with older Windows PowerShell versions
-- Support zip extraction through .NET when `Expand-Archive` is unavailable
-- Document MinGW-w64 and Microsoft Visual C++ build methods
+- Use .NET for executable SHA-1 and dgVoodoo SHA-256 verification instead of `Get-FileHash`,
+  fixing installation when the cmdlet is unavailable.
+- Use .NET for zip extraction instead of `Expand-Archive`.
+- Document successful installation output and MinGW-w64 and Microsoft Visual C++ build methods.
+- The proxy DLL is unchanged from 1.0.1.
 
 ## 1.0.1 - 2026-11-29
 
