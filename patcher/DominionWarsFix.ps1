@@ -21,6 +21,10 @@
 .PARAMETER DesktopMode
     Desktop resolution while the game runs (default 800x600, "off" to keep the desktop).
 
+.PARAMETER RenderResolution
+    dgVoodoo DirectX rendering resolution: unforced, a scale factor such as 2x, or a
+    resolution such as 1600x1200 (default unforced).
+
 .PARAMETER Uninstall
     Remove the fix and restore the files from the most recent backup.
 
@@ -34,6 +38,8 @@ param(
     [string]$GameDir,
     [string]$DgVoodooZip,
     [string]$DesktopMode = '800x600',
+    [ValidatePattern('^(unforced|[1-9][0-9]*x|[1-9][0-9]*x[1-9][0-9]*)$')]
+    [string]$RenderResolution = 'unforced',
     [switch]$Uninstall,
     [switch]$Force
 )
@@ -239,11 +245,12 @@ try {
 
     $conf = [string[]](Get-Content -LiteralPath (Join-Path $ex 'dgVoodoo.conf'))
     $conf = Set-ConfValue $conf 'General' 'ScalingMode'           'stretched_ar'
+    $conf = Set-ConfValue $conf 'DirectX' 'Resolution'           $RenderResolution
     $conf = Set-ConfValue $conf 'DirectX' 'dgVoodooWatermark'     'false'
     $conf = Set-ConfValue $conf 'DirectX' 'FastVideoMemoryAccess' 'true'
     $conf = Set-ConfValue $conf 'DirectX' 'ForceVerticalSync'     'true'
     Set-Content -LiteralPath (Join-Path $GameDir 'dgVoodoo.conf') -Value $conf -Encoding ASCII
-    Write-Ok 'dgVoodoo.conf    (stretched with aspect ratio, no watermark, vsync, fast VRAM access)'
+    Write-Ok "dgVoodoo.conf    (resolution $RenderResolution, aspect ratio preserved, no watermark, vsync)"
 
     Copy-Item -LiteralPath $ProxyDll -Destination (Join-Path $GameDir 'DDraw.dll') -Force
     Write-Ok 'DDraw.dll        (compatibility proxy)'

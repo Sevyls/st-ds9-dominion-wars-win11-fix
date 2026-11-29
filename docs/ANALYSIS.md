@@ -21,10 +21,15 @@ garbage.
 (it imports `ddraw.dll` and also calls `LoadLibrary("DDRAW.DLL")`). Data in `.data` may be
 changed at runtime.
 
-Observed separately: the first start after the PC has been idle for a while often crashes in
-`ntdll` before any DirectDraw call, or exits silently. A second start right afterwards works.
-This is outside the proxy's reach. The likely cause is the SecuROM disc check while the
-drive spins up.
+Observed separately: after the PC has been idle, the game has sometimes crashed in `ntdll`
+or exited silently before its first DirectDraw call. On 2026-11-29, several launches also
+exited silently after restoring the 800×600 configuration. Windows detected the game disc,
+the executable matched the known German 1.04 hash, and the proxy log showed the DLL loading
+but no DirectDraw call. After the disc contents were accessed, the next launch succeeded:
+the log showed the 800×600 mode switch and the mouse-size correction.
+
+The disc check or drive spin-up is a possible explanation, not a confirmed cause; the log
+does not identify why those launches exited. Retrying once does not always work.
 
 ## 1. "Problem with driver enumeration."
 
@@ -133,6 +138,7 @@ in `dgVoodoo.conf`:
 | Section | Key | Value |
 |---|---|---|
 | General | ScalingMode | `stretched_ar` |
+| DirectX | Resolution | `unforced` |
 | DirectX | dgVoodooWatermark | `false` |
 | DirectX | FastVideoMemoryAccess | `true` |
 | DirectX | ForceVerticalSync | `true` |
@@ -140,6 +146,17 @@ in `dgVoodoo.conf`:
 dgVoodoo's `DDraw.dll` is installed as `dgddraw.dll` and loaded by the proxy.
 `ScalingMode = unspecified` (real mode change by dgVoodoo) made the game exit during startup
 in a test.
+
+Experiments requesting `2x` DirectX rendering (1600×1200 for an 800×600 game mode) caused
+the mouse to stick in a corner both with the desktop unchanged and with a 1600×1200 desktop.
+In the latter test the proxy log confirmed that the mode change succeeded, the handler was
+found, and the stored screen size was updated to 1600×1200. These observations do not yet
+identify the coordinate mismatch. Higher-resolution settings remain available for testing;
+the installer defaults to the previous 800×600 desktop and unforced rendering.
+An additional test using an 800×600 desktop with `2x` rendering failed to start twice;
+the proxy log stopped before the first DirectDraw call, so it does not establish whether
+the rendering setting caused the startup failure. These tests used a 3840×2160 desktop;
+they do not establish behavior on a 16:10 display.
 
 ## Things that did not help
 

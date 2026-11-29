@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Add an experimental `-RenderResolution` option while retaining the existing defaults.
+  Document the mouse regression observed with a native desktop and 2x rendering.
+- Document silent startup observations and the successful retry after accessing the game disc.
+
 ## 1.0.2 - 2026-11-29
 
 - Use .NET for executable SHA-1 and dgVoodoo SHA-256 verification instead of `Get-FileHash`,

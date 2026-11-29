@@ -53,9 +53,10 @@ has started successfully. If an older checkout reports that `Get-FileHash` is no
 update to the latest version and rerun the installer; the patcher now uses .NET for hashing.
 
 > **First start after a pause:** if nothing happens or the game crashes immediately
-> (`ntdll.dll`, before any graphics), start it a second time. The SecuROM disc check fails
-> sometimes while the drive is spinning up. Make sure no `ds9dw.exe` is still running in Task
-> Manager; the game only runs once.
+> (`ntdll.dll`, before any graphics), make sure no `ds9dw.exe` is still running in Task
+> Manager, open the game CD in File Explorer to wake the drive, and try again. One silent
+> startup failure was followed by a successful launch after the disc was accessed, but the
+> cause is unconfirmed and this may not always help.
 
 ### Patcher options
 
@@ -63,7 +64,8 @@ update to the latest version and rerun the installer; the patcher now uses .NET 
 |---|---|
 | `-GameDir <folder>` | folder containing `ds9dw.exe` (otherwise auto-detect / folder dialog) |
 | `-DgVoodooZip <zip>` | use a local dgVoodoo2 zip instead of downloading |
-| `-DesktopMode 800x600` | desktop resolution while playing (`off` keeps the desktop) |
+| `-DesktopMode 800x600` | desktop resolution while playing (`800x600` by default; `off` keeps the desktop) |
+| `-RenderResolution 2x` | dgVoodoo DirectX rendering resolution: `unforced` (default), a multiplier such as `2x`, or a size such as `1600x1200` |
 | `-Uninstall` | remove the fix and restore the state before the first installation |
 | `-Force` | continue despite a modified `ds9dw.exe` or a different dgVoodoo zip |
 
@@ -74,6 +76,30 @@ Uninstall.cmd "C:\Spiele\DominionWars"
 ```
 
 The patcher keeps a backup of every file it replaces in `_dwfix_backup\<timestamp>\`.
+
+### Rendering resolution
+
+Higher-resolution rendering is experimental. The default retains the 800×600 desktop mode
+and the game's unforced rendering resolution. Tests with `2x` rendering and either an
+unchanged desktop or a 1600×1200 desktop caused the mouse to stick in a corner. The game's
+UI and assets may still be low resolution; forcing a higher rendering resolution does not
+add a widescreen field of view.
+
+To experiment with higher-resolution rendering, quit the game and run (this combination
+has exhibited the mouse issue described above):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File patcher\DominionWarsFix.ps1 -GameDir "C:\Spiele\DominionWars" -DesktopMode 1600x1200 -RenderResolution 2x
+```
+
+For the previous 800×600 configuration, reinstall with:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File patcher\DominionWarsFix.ps1 -GameDir "C:\Spiele\DominionWars" -DesktopMode 800x600 -RenderResolution unforced
+```
+
+If the picture is still stretched, check the GPU and monitor scaling settings. The physical
+display may stretch the output independently of dgVoodoo.
 
 ## Files installed into the game folder
 
@@ -153,7 +179,7 @@ The `make msvc` target is also available when GNU Make and `rm` are on `PATH`.
   `ddproxy.log`) if it cannot find it.
 - Multiplayer (GameSpy is offline) is untested.
 - Alt+Tab is untested.
-- The game still renders at 800×600; dgVoodoo scales the image.
+- The game requests 800×600; higher-resolution DirectX rendering is handled by dgVoodoo.
 
 ## Credits
 
